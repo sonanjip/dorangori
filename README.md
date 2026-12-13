@@ -26,8 +26,8 @@ The core workflow has been checked on paired emulators and tried on a Galaxy pho
 
 Download both APKs from [Dorangori Releases](https://github.com/sonanjip/dorangori/releases):
 
-- **Dorangori-Phone-0.2.0.apk** — Android 10+ phone with Google Play services.
-- **Dorangori-Wear-0.2.0.apk** — Wear OS 3+ watch, paired to that phone. Both Dorangori APKs must have the same signing certificate.
+- **Dorangori-Phone-0.2.1.apk** — Android 10+ phone with Google Play services.
+- **Dorangori-Wear-0.2.1.apk** — Wear OS 3+ watch, paired to that phone. Both Dorangori APKs must have the same signing certificate.
 
 Install [OndolSaem 0.9.0+](https://github.com/sonanjip/ondolsaem/releases) on the phone and download SenseVoice from its Models tab. Optional: [Jogakbo 0.7.0+](https://github.com/sonanjip/jogakbo/releases) for audio+transcript notes, and [Malbotdari](https://github.com/sonanjip/malbotdari/releases) for questions. The release APKs share a signing key, so their local service connections need no extra approval.
 
@@ -36,7 +36,7 @@ Phone APKs can be downloaded and opened with a file manager. On the watch, enabl
 ```bash
 adb pair WATCH_IP:PAIRING_PORT    # "Pair new device" screen: enter its six-digit code
 adb connect WATCH_IP:CONNECT_PORT # main Wireless debugging screen: a different port
-adb -s WATCH_IP:CONNECT_PORT install -r Dorangori-Wear-0.2.0.apk
+adb -s WATCH_IP:CONNECT_PORT install -r Dorangori-Wear-0.2.1.apk
 ```
 
 Keep the pairing-code screen open until pairing finishes. Samsung hardware continues to use **Galaxy Wearable** for the phone/watch pairing; the Pixel Watch companion described in the development guide is for the emulator. Turn wireless debugging off after installation if desired; ordinary recording transfers do not use ADB. Installing release APKs over locally signed debug builds may require uninstalling those builds first; keep/export recordings you need before doing so.

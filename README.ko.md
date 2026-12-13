@@ -26,8 +26,8 @@
 
 [도란고리 Releases](https://github.com/sonanjip/dorangori/releases)에서 APK 두 개를 받습니다.
 
-- **Dorangori-Phone-0.2.0.apk** — Google Play 서비스가 있는 Android 10 이상 폰.
-- **Dorangori-Wear-0.2.0.apk** — 해당 폰과 페어링된 Wear OS 3 이상 워치. 두 도란고리 APK의 서명 키가 같아야 합니다.
+- **Dorangori-Phone-0.2.1.apk** — Google Play 서비스가 있는 Android 10 이상 폰.
+- **Dorangori-Wear-0.2.1.apk** — 해당 폰과 페어링된 Wear OS 3 이상 워치. 두 도란고리 APK의 서명 키가 같아야 합니다.
 
 폰에 [온돌샘 0.9.0 이상](https://github.com/sonanjip/ondolsaem/releases)을 설치하고 모델 탭에서 SenseVoice를 받으세요. 음성·텍스트 노트 저장에는 [조각보 0.7.0 이상](https://github.com/sonanjip/jogakbo/releases), 질문에는 [말벗다리](https://github.com/sonanjip/malbotdari/releases)를 추가로 설치합니다. 공개 릴리스는 공용 키로 서명되어 앱 사이의 로컬 서비스 연결에 별도 승인이 필요 없습니다.
 
@@ -36,7 +36,7 @@
 ```bash
 adb pair WATCH_IP:PAIRING_PORT    # 새 기기 페어링 화면: 여섯 자리 코드 입력
 adb connect WATCH_IP:CONNECT_PORT # 무선 디버깅 메인 화면: 위와 다른 포트
-adb -s WATCH_IP:CONNECT_PORT install -r Dorangori-Wear-0.2.0.apk
+adb -s WATCH_IP:CONNECT_PORT install -r Dorangori-Wear-0.2.1.apk
 ```
 
 페어링이 끝날 때까지 코드 화면을 열어 두세요. 실제 삼성 워치와 폰은 기존 **Galaxy Wearable**로 페어링합니다. 개발 문서의 Pixel Watch 컴패니언은 에뮬레이터용입니다. 설치 후 무선 디버깅을 꺼도 일반 녹음 전송에는 영향이 없습니다. 로컬 디버그 빌드와 릴리스의 서명이 다르면 기존 빌드를 먼저 삭제해야 할 수 있으니, 필요한 녹음은 그 전에 보관·내보내기 하세요.
