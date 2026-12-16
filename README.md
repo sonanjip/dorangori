@@ -4,9 +4,11 @@
 
 Your watch captures a thought; your phone turns it into something useful. **Dorangori** connects Wear OS and Android for on-device AI: record on your wrist, transcribe locally with [OndolSaem](https://github.com/sonanjip/ondolsaem), copy the text, ask [Malbotdari](https://github.com/sonanjip/malbotdari), or save the audio and transcript together in [Jogakbo](https://github.com/sonanjip/jogakbo).
 
-<p><img src="docs/images/demo.gif" width="720" alt="Dorangori watch and phone side by side: record, queue while disconnected, reconnect, transcribe on device and save an audio note"></p>
+<p><img src="docs/images/demo.gif" width="720" alt="Start a watch recording, see it waiting to send, and see how to save a sample phone transcript to Jogakbo in a separate capture."></p>
 
-*Actual watch and phone emulator screens, composed side by side. A prerecorded speech sample is used for the emulator microphone; transfer, transcription and note actions run locally in the apps.*
+*Start a watch recording, see it waiting to send, and see how to save a sample phone transcript to Jogakbo in a separate capture.*
+
+[Earlier paired-device demo](docs/images/demo-pairing.gif)
 
 ## Features
 
@@ -17,7 +19,7 @@ Your watch captures a thought; your phone turns it into something useful. **Dora
 | On-device transcription | OndolSaem recognizes speech on the phone. Choose right away, a daily time, when idle, or only on request. |
 | Recognition language | Automatic detection, device language, Korean, English, Japanese, Mandarin, Cantonese; independent of the app display language. |
 | Use the result | Copy; open a Malbotdari draft (not auto-sent); save one Jogakbo note holding the audio, transcript and timed lines. |
-| Manage recordings | List and text previews, playback, detail actions, retry/re-transcribe, multi-select deletion and optional auto-delete after 7/30/90 days. |
+| Manage recordings | The list shows transcription status and a text preview when ready. Detail opens with playback and transcript, followed by handoff actions and recording time. Retry, multi-select deletion and optional auto-delete are available. |
 | English / Korean | Both phone and watch UI are localized. On supported phones, choose the app display language in Android settings. |
 
 The core workflow has been checked on paired emulators and tried on a Galaxy phone/watch. Hardware-button mapping and Samsung background restrictions depend on the device; see [verification notes and limits](docs/roadmap.md).

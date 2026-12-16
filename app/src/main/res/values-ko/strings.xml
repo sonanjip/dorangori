@@ -95,4 +95,6 @@
     <string name="asr_language_zh">중국어(표준어)</string>
     <string name="asr_language_yue">광둥어</string>
     <string name="asr_update_required">인식 언어를 지정하려면 온돌샘을 0.9.0 이상으로 업데이트하거나 자동 감지를 선택해 주세요.</string>
+    <string name="recording_detail">녹음</string>
+    <string name="transcript_heading">전사 내용</string>
 </resources>

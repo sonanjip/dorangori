@@ -1,7 +1,11 @@
 package io.github.taehunkim.dorangori.wear.ui
 
 import android.os.SystemClock
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,7 +28,10 @@ import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
+import androidx.compose.ui.graphics.Color
 import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.ColorScheme
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
@@ -35,6 +42,17 @@ import io.github.taehunkim.dorangori.wear.recording.RecordingState
 import io.github.taehunkim.dorangori.wear.recording.WatchSettings
 import io.github.taehunkim.dorangori.wear.transfer.Transfer
 import kotlinx.coroutines.delay
+
+private val RecorderColors = ColorScheme(
+    primary = Color(0xFF60D6C5),
+    onPrimary = Color(0xFF1B1A18),
+    secondary = Color(0xFFFFBA91),
+    onSecondary = Color(0xFF1B1A18),
+    background = Color(0xFF121110),
+    onBackground = Color(0xFFEEE7DE),
+    onSurface = Color(0xFFEEE7DE),
+    onSurfaceVariant = Color(0xFFC9C0B6),
+)
 
 fun formatElapsed(ms: Long): String {
     val s = ms / 1000
@@ -68,15 +86,29 @@ fun RecorderScreen(onToggle: () -> Unit) {
         } else value = 0L
     }
 
-    MaterialTheme {
+    MaterialTheme(colorScheme = RecorderColors) {
         ScalingLazyColumn(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            item { Text(formatElapsed(elapsed), style = MaterialTheme.typography.displaySmall) }
             item {
-                Button(onClick = onToggle) { Text(stringResource(if (recording) R.string.stop else R.string.record)) }
+                Text(
+                    formatElapsed(elapsed),
+                    style = MaterialTheme.typography.displaySmall,
+                    color = if (recording) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onBackground,
+                )
+            }
+            item {
+                Button(
+                    onClick = onToggle,
+                    modifier = Modifier.fillMaxWidth(0.8f),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (recording) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary,
+                        contentColor = if (recording) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onPrimary,
+                    ),
+                ) { Text(stringResource(if (recording) R.string.stop else R.string.record), textAlign = TextAlign.Center) }
             }
             if (pending > 0) item {
                 Text(stringResource(R.string.pending_count, pending), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
@@ -89,6 +121,7 @@ fun RecorderScreen(onToggle: () -> Unit) {
             }
             item {
                 SwitchButton(
+                    modifier = Modifier.padding(top = 6.dp),
                     checked = autoStart,
                     onCheckedChange = { autoStart = it; WatchSettings.setAutoStart(context, it) },
                     label = { Text(stringResource(R.string.auto_start)) },

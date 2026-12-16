@@ -3,7 +3,9 @@ package io.github.taehunkim.dorangori.ui.list
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,7 +18,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -33,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -88,18 +90,22 @@ fun RecordingListScreen(onOpen: (Long) -> Unit, onSettings: () -> Unit) {
                     Text(stringResource(R.string.list_empty_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-        } else LazyColumn(Modifier.fillMaxSize().padding(padding)) {
+        } else LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             items(recs, key = { it.id }) { rec ->
                 val isSelected = rec.id in selected
                 Box(
                     Modifier
-                        .background(if (isSelected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface)
+                        .clip(MaterialTheme.shapes.large)
+                        .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow)
                         .combinedClickable(
                             onClick = { if (selecting) selected = if (isSelected) selected - rec.id else selected + rec.id else onOpen(rec.id) },
                             onLongClick = { selected = if (isSelected) selected - rec.id else selected + rec.id },
                         ),
                 ) { RecordingRow(rec) }
-                HorizontalDivider()
             }
         }
     }
@@ -122,18 +128,18 @@ fun RecordingListScreen(onOpen: (Long) -> Unit, onSettings: () -> Unit) {
 private fun RecordingRow(rec: RecordingEntity) {
     ListItem(
         colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-        headlineContent = { Text(formatWhen(rec.recordedAt)) },
+        headlineContent = { Text(stateLabel(rec.state), style = MaterialTheme.typography.titleMedium) },
         supportingContent = {
             val preview = rec.text?.takeIf { it.isNotBlank() }
-            Text(
-                preview ?: if (rec.state == RecState.DONE) stringResource(R.string.notif_no_speech) else stateLabel(rec.state),
-                maxLines = 2, overflow = TextOverflow.Ellipsis,
-            )
-        },
-        trailingContent = {
-            Column(horizontalAlignment = Alignment.End) {
-                if (rec.durationMs > 0) Text(formatDuration(rec.durationMs), style = MaterialTheme.typography.labelMedium)
-                if (rec.state != RecState.DONE) Text(stateLabel(rec.state), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (rec.state == RecState.DONE) {
+                    Text(preview ?: stringResource(R.string.notif_no_speech), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+                val metadata = listOfNotNull(
+                    formatWhen(rec.recordedAt),
+                    rec.durationMs.takeIf { it > 0 }?.let(::formatDuration),
+                )
+                Text(metadata.joinToString(" · "), style = MaterialTheme.typography.labelMedium)
             }
         },
     )

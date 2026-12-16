@@ -29,6 +29,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -72,7 +73,7 @@ fun RecordingDetailScreen(id: Long, onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(current?.let { formatWhen(it.recordedAt) } ?: "") },
+                title = { Text(stringResource(R.string.recording_detail)) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) } },
                 actions = { IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Default.Delete, stringResource(R.string.delete)) } },
             )
@@ -80,39 +81,61 @@ fun RecordingDetailScreen(id: Long, onBack: () -> Unit) {
     ) { padding ->
         if (current == null) return@Scaffold
         val player = rememberPlayer(container.repo.audioFile(current))
-        Column(Modifier.padding(padding).padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { runCatching { player.toggle() } }) {
-                    Icon(if (player.playing) Icons.Default.Pause else Icons.Default.PlayArrow, stringResource(if (player.playing) R.string.pause else R.string.play))
+        Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.tertiaryContainer,
+                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    IconButton(onClick = { runCatching { player.toggle() } }) {
+                        Icon(if (player.playing) Icons.Default.Pause else Icons.Default.PlayArrow, stringResource(if (player.playing) R.string.pause else R.string.play))
+                    }
+                    val total = (player.durationMs.takeIf { it > 0 } ?: current.durationMs.toInt()).coerceAtLeast(1)
+                    Slider(value = player.positionMs.toFloat().coerceAtMost(total.toFloat()), onValueChange = { player.seekTo(it.toInt()) }, valueRange = 0f..total.toFloat(), modifier = Modifier.weight(1f))
+                    Text(formatDuration(total.toLong()), style = MaterialTheme.typography.labelMedium)
                 }
-                val total = (player.durationMs.takeIf { it > 0 } ?: current.durationMs.toInt()).coerceAtLeast(1)
-                Slider(value = player.positionMs.toFloat().coerceAtMost(total.toFloat()), onValueChange = { player.seekTo(it.toInt()) }, valueRange = 0f..total.toFloat(), modifier = Modifier.weight(1f))
-                Text(formatDuration(total.toLong()), style = MaterialTheme.typography.labelMedium)
             }
-            Text(stateLabel(current.state), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
 
             val text = current.text.orEmpty()
-            when (current.state) {
-                RecState.DONE ->
-                    if (text.isBlank()) Text(stringResource(R.string.notif_no_speech), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    else SelectionContainer { Text(text, style = MaterialTheme.typography.bodyLarge) }
-                RecState.NO_MODEL -> Text(stringResource(R.string.detail_no_model), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                RecState.FAILED -> Text(stringResource(R.string.detail_failed, current.error.orEmpty()), color = MaterialTheme.colorScheme.error)
-                else -> Unit
+            val hasTranscript = current.state == RecState.DONE && text.isNotBlank()
+            val malbotdariAvailable = hasTranscript && Share.askMalbotdari(context, text) != null
+            val jogakboAvailable = hasTranscript && container.jogakboSaver.client.isInstalled()
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.transcript_heading), style = MaterialTheme.typography.titleLarge)
+                    Text(stateLabel(current.state), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    when (current.state) {
+                        RecState.DONE ->
+                            if (text.isBlank()) Text(stringResource(R.string.notif_no_speech), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            else SelectionContainer { Text(text, style = MaterialTheme.typography.bodyLarge) }
+                        RecState.NO_MODEL -> Text(stringResource(R.string.detail_no_model), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        RecState.FAILED -> Text(stringResource(R.string.detail_failed, current.error.orEmpty()), color = MaterialTheme.colorScheme.error)
+                        else -> Unit
+                    }
+                }
             }
 
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (current.state == RecState.DONE && text.isNotBlank()) {
+                if (hasTranscript) {
                     FilledTonalButton(onClick = {
                         context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Dorangori", text))
                         Toast.makeText(context, R.string.toast_copied, Toast.LENGTH_SHORT).show()
                     }) { Text(stringResource(R.string.action_copy)) }
-                    FilledTonalButton(onClick = {
+                    FilledTonalButton(enabled = malbotdariAvailable, onClick = {
                         val intent = Share.askMalbotdari(context, text)
                         if (intent == null) Toast.makeText(context, R.string.toast_malbotdari_missing, Toast.LENGTH_LONG).show() else context.startActivity(intent)
                     }) { Text(stringResource(R.string.action_ask_malbotdari)) }
                     val noteId = current.jogakboNoteId
-                    FilledTonalButton(onClick = {
+                    FilledTonalButton(enabled = jogakboAvailable, onClick = {
                         if (noteId != null) context.startActivity(io.github.taehunkim.dorangori.notify.JogakboSaver.openNote(noteId))
                         else { container.jogakboSaver.enqueue(current.id); Toast.makeText(context, R.string.toast_saving, Toast.LENGTH_SHORT).show() }
                     }) { Text(stringResource(if (noteId != null) R.string.action_open_jogakbo else R.string.action_save_jogakbo)) }
@@ -131,6 +154,13 @@ fun RecordingDetailScreen(id: Long, onBack: () -> Unit) {
                     }) { Text(stringResource(R.string.action_retranscribe)) }
                 }
             }
+            if (hasTranscript && !malbotdariAvailable) {
+                Text(stringResource(R.string.toast_malbotdari_missing), style = MaterialTheme.typography.bodySmall)
+            }
+            if (hasTranscript && !jogakboAvailable) {
+                Text(stringResource(R.string.notif_jogakbo_missing), style = MaterialTheme.typography.bodySmall)
+            }
+            Text(formatWhen(current.recordedAt), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
         }
     }

@@ -1,12 +1,17 @@
 package io.github.taehunkim.dorangori.notify
 
+import android.Manifest
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import io.github.taehunkim.dorangori.MainActivity
 import io.github.taehunkim.dorangori.R
 import io.github.taehunkim.dorangori.data.db.RecordingEntity
@@ -33,6 +38,15 @@ object Notifications {
     }
 
     private fun canNotify(context: Context) = NotificationManagerCompat.from(context).areNotificationsEnabled()
+
+    private fun post(context: Context, id: Int, notification: Notification) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return
+
+        // The permission can be revoked between the check and posting.
+        runCatching { NotificationManagerCompat.from(context).notify(id, notification) }
+    }
 
     private fun flags() = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
 
@@ -65,7 +79,7 @@ object Notifications {
             .setContentIntent(openIntent(context, rec.id))
             .addAction(action(context, rec.id, ActionReceiver.ACTION_TRANSCRIBE_NOW, R.string.action_transcribe_now, 0))
             .build()
-        runCatching { NotificationManagerCompat.from(context).notify(BASE_ARRIVAL + rec.id.toInt(), n) }
+        post(context, BASE_ARRIVAL + rec.id.toInt(), n)
     }
 
     /** The transcript: copy, ask Malbotdari, save to Jogakbo; tapping it opens the recording. */
@@ -88,7 +102,7 @@ object Notifications {
             Share.askMalbotdariAction(context, text, rec.id)?.let { b.addAction(it) }
             b.addAction(action(context, rec.id, ActionReceiver.ACTION_SAVE_JOGAKBO, R.string.action_save_jogakbo, 3))
         }
-        runCatching { nm.notify(BASE_RESULT + rec.id.toInt(), b.build()) }
+        post(context, BASE_RESULT + rec.id.toInt(), b.build())
     }
 
     /** Transcription cannot run until OndolSaem is installed, allowed, and has its speech model. */
@@ -106,7 +120,7 @@ object Notifications {
             .setContentText(context.getString(text))
             .setAutoCancel(true)
         target?.let { b.setContentIntent(PendingIntent.getActivity(context, 0, it, flags())) }
-        runCatching { NotificationManagerCompat.from(context).notify(ID_NEEDS_MODEL, b.build()) }
+        post(context, ID_NEEDS_MODEL, b.build())
     }
 
     /** The result of "save to Jogakbo": the note (tap to open it), or what stands in the way. */
@@ -126,7 +140,7 @@ object Notifications {
             .setContentText(context.getString(text))
             .setAutoCancel(true)
         intent?.let { b.setContentIntent(PendingIntent.getActivity(context, rec.id.toInt() * 8 + 4, it, flags())) }
-        runCatching { NotificationManagerCompat.from(context).notify(BASE_SAVED + rec.id.toInt(), b.build()) }
+        post(context, BASE_SAVED + rec.id.toInt(), b.build())
     }
 
     fun progress(context: Context): android.app.Notification {

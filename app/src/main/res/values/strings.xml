@@ -96,4 +96,6 @@
     <string name="asr_language_zh">Chinese (Mandarin)</string>
     <string name="asr_language_yue">Cantonese</string>
     <string name="asr_update_required">Update OndolSaem to 0.9.0 or later to select a recognition language, or select Automatic detection.</string>
+    <string name="recording_detail">Recording</string>
+    <string name="transcript_heading">Transcript</string>
 </resources>
